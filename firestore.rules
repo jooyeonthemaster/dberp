@@ -1,0 +1,164 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ======================
+    // 사용자 컬렉션
+    // ======================
+    match /users/{userId} {
+      // 사용자는 자신의 정보를 읽을 수 있음
+      allow read: if request.auth != null && request.auth.uid == userId;
+      
+      // CEO는 모든 사용자 정보를 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'CEO';
+      
+      // 팀장은 자신의 팀원 정보를 읽을 수 있음
+      allow read: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'TEAM_LEADER' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamId == resource.data.teamId;
+      
+      // 사용자 생성은 인증된 사용자만 가능
+      allow create: if request.auth != null;
+    }
+    
+    // ======================
+    // 팀 컬렉션
+    // ======================
+    match /teams/{teamId} {
+      // CEO는 모든 팀 정보를 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'CEO';
+      
+      // 팀장은 자신의 팀 정보를 읽을 수 있음
+      allow read: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'TEAM_LEADER' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamId == teamId;
+      
+      // 팀원은 자신의 팀 정보를 읽을 수 있음
+      allow read: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamId == teamId;
+    }
+    
+    // ======================
+    // 고객 컬렉션
+    // ======================
+    match /customers/{customerId} {
+      // CEO는 모든 고객 정보를 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'CEO';
+      
+      // 팀장은 자신의 팀 고객을 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'TEAM_LEADER' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamId == resource.data.teamId;
+      
+      // 팀원은 자신에게 배정된 고객만 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        resource.data.assignedTo == request.auth.uid;
+      
+      // 팀원은 자신의 팀 고객 목록을 볼 수 있음 (배정되지 않은 것도)
+      allow read: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamId == resource.data.teamId;
+    }
+    
+    // ======================
+    // 계약 컬렉션
+    // ======================
+    match /contracts/{contractId} {
+      // CEO는 모든 계약을 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'CEO';
+      
+      // 팀장은 자신의 팀 계약을 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'TEAM_LEADER' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamId == resource.data.teamId;
+      
+      // 팀원은 자신의 계약만 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        resource.data.assignedTo == request.auth.uid;
+    }
+    
+    // ======================
+    // 매출 컬렉션
+    // ======================
+    match /sales/{salesId} {
+      // CEO는 모든 매출을 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'CEO';
+      
+      // 팀장은 자신의 팀 매출을 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'TEAM_LEADER' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamId == resource.data.teamId;
+      
+      // 팀원은 자신의 매출만 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        resource.data.assignedTo == request.auth.uid;
+    }
+    
+    // ======================
+    // 알림 컬렉션
+    // ======================
+    match /notifications/{notificationId} {
+      // 사용자는 자신의 알림만 읽고 수정할 수 있음
+      allow read, update: if request.auth != null && 
+        resource.data.userId == request.auth.uid;
+      
+      // 알림 생성은 시스템에서만 (서버 사이드)
+      allow create: if request.auth != null;
+      
+      // CEO는 모든 알림을 읽을 수 있음
+      allow read: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'CEO';
+    }
+    
+    // ======================
+    // 설정 컬렉션
+    // ======================
+    match /settings/{settingId} {
+      // CEO만 설정을 읽고 쓸 수 있음
+      allow read, write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'CEO';
+      
+      // 다른 사용자는 읽기만 가능
+      allow read: if request.auth != null;
+    }
+    
+    // ======================
+    // 헬퍼 함수
+    // ======================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    function getUserTeamId() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamId;
+    }
+    
+    function isCEO() {
+      return isAuthenticated() && getUserRole() == 'CEO';
+    }
+    
+    function isTeamLeader() {
+      return isAuthenticated() && getUserRole() == 'TEAM_LEADER';
+    }
+    
+    function isTeamMember() {
+      return isAuthenticated() && getUserRole() == 'TEAM_MEMBER';
+    }
+    
+    function isSameTeam(resourceTeamId) {
+      return getUserTeamId() == resourceTeamId;
+    }
+    
+    function isOwner(resourceUserId) {
+      return request.auth.uid == resourceUserId;
+    }
+  }
+}

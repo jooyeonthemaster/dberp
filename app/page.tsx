@@ -1,103 +1,199 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Users, Database, TrendingUp, Calendar, Bell, Settings, Loader2 } from 'lucide-react';
+import Link from 'next/link';
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+export default function HomePage() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, loading, router]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
+          <p className="text-gray-600">시스템을 로딩하고 있습니다...</p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+    );
+  }
+
+  if (user) {
+    return null; // 리다이렉트 중
+  }
+
+  return (
+    <div className="container mx-auto py-8 px-4">
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          자동차 리스/렌탈 DB 관리 시스템
+        </h1>
+        <p className="text-xl text-gray-600 mb-6">
+          효율적인 고객 관리부터 매출 분석까지, 모든 업무를 한 곳에서
+        </p>
+        <Badge variant="outline" className="text-lg px-4 py-2">
+          v1.0.0 개발환경 설정 완료 🚀
+        </Badge>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        <Card className="hover:shadow-lg transition-shadow">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Database className="h-5 w-5 text-blue-600" />
+              고객 DB 관리
+            </CardTitle>
+            <CardDescription>
+              고객 정보 등록, 분배, 상태 관리
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600">
+              CEO, 팀장, 팀원 역할별 권한에 따른 고객 DB 관리 및 분배 시스템
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="hover:shadow-lg transition-shadow">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-green-600" />
+              매출 관리
+            </CardTitle>
+            <CardDescription>
+              계약 관리 및 매출 통계 분석
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600">
+              실시간 매출 현황, 팀별/개인별 순위, 목표 대비 달성률 분석
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="hover:shadow-lg transition-shadow">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-purple-600" />
+              팀 관리
+            </CardTitle>
+            <CardDescription>
+              조직 구조 및 권한 관리
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600">
+              팀 구성원 관리, 역할별 권한 설정, 업무 분배 시스템
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="hover:shadow-lg transition-shadow">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-orange-600" />
+              일정 관리
+            </CardTitle>
+            <CardDescription>
+              고객 상담 일정 및 업무 스케줄
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600">
+              고객별 상담 일정, 계약 일정, 팀 업무 일정 통합 관리
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="hover:shadow-lg transition-shadow">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Bell className="h-5 w-5 text-red-600" />
+              알림 시스템
+            </CardTitle>
+            <CardDescription>
+              실시간 업무 알림 및 공지사항
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600">
+              DB 분배 알림, 일정 알림, 팀 공지사항 등 실시간 알림 서비스
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="hover:shadow-lg transition-shadow">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Settings className="h-5 w-5 text-gray-600" />
+              시스템 설정
+            </CardTitle>
+            <CardDescription>
+              기본 설정 및 코드 관리
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600">
+              매체 코드, 차종 관리, 시스템 기본 설정 및 사용자 환경 설정
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="text-center">
+        <div className="bg-white rounded-lg p-8 shadow-sm border">
+          <h2 className="text-2xl font-semibold mb-4">🔧 개발환경 설정 현황</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+            <div>
+              <h3 className="font-medium text-green-600 mb-2">✅ 완료된 설정</h3>
+              <ul className="space-y-1 text-sm text-gray-600">
+                <li>• Next.js 15.4.5 + TypeScript</li>
+                <li>• Tailwind CSS v4</li>
+                <li>• shadcn/ui 컴포넌트</li>
+                <li>• Firebase SDK</li>
+                <li>• Zustand 상태관리</li>
+                <li>• React Hook Form + Zod</li>
+                <li>• 기본 폴더 구조</li>
+                <li>• 타입 정의 및 상수</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-medium text-blue-600 mb-2">🚧 다음 단계</h3>
+              <ul className="space-y-1 text-sm text-gray-600">
+                <li>• Firebase 프로젝트 연동</li>
+                <li>• 인증 시스템 구현</li>
+                <li>• 라우팅 및 네비게이션</li>
+                <li>• 데이터베이스 스키마 설계</li>
+                <li>• API 라우트 구현</li>
+                <li>• UI/UX 디자인 적용</li>
+              </ul>
+            </div>
+          </div>
+          <div className="mt-6">
+            <Button size="lg" className="mr-4" asChild>
+              <Link href="/login">로그인하기</Link>
+            </Button>
+            <Button variant="outline" size="lg" className="mr-4" asChild>
+              <Link href="/setup">🚀 초기 설정</Link>
+            </Button>
+            <Button variant="secondary" size="lg" asChild>
+              <Link href="/login">시스템 시작</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
